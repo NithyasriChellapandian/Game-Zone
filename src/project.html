@@ -1,0 +1,252 @@
+// App.jsx
+import React, { useState } from "react";
+import { User, Lock, Eye, EyeOff } from "lucide-react";
+
+// Mock users
+const mockUsersData = [
+  { userId: "test", password: "123", name: "Test User", role: "student" },
+];
+
+// Auth Form Component
+const AuthForm = ({
+  isRegistering,
+  setIsRegistering,
+  loginForm,
+  setLoginForm,
+  registerForm,
+  setRegisterForm,
+  handleLogin,
+  handleRegister,
+  error,
+  loading,
+}) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const handleInputChange = (e, setter) => {
+    const { name, value } = e.target;
+    setter(prev => ({ ...prev, [name]: value }));
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
+      <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-md">
+        <h1 className="text-2xl font-bold mb-4 text-center">
+          {isRegistering ? "Register" : "Login"}
+        </h1>
+
+        <div className="flex mb-4">
+          <button
+            onClick={() => setIsRegistering(false)}
+            className={`flex-1 py-2 rounded ${
+              !isRegistering ? "bg-green-600 text-white" : "bg-gray-200"
+            }`}
+          >
+            Login
+          </button>
+          <button
+            onClick={() => setIsRegistering(true)}
+            className={`flex-1 py-2 rounded ${
+              isRegistering ? "bg-green-600 text-white" : "bg-gray-200"
+            }`}
+          >
+            Register
+          </button>
+        </div>
+
+        {error && (
+          <div className="text-red-600 text-center mb-2">{error}</div>
+        )}
+
+        {isRegistering ? (
+          <form onSubmit={handleRegister} className="space-y-4">
+            <input
+              type="text"
+              name="userId"
+              placeholder="User ID"
+              value={registerForm.userId}
+              onChange={e => handleInputChange(e, setRegisterForm)}
+              className="w-full border p-2 rounded"
+              required
+            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Password"
+                value={registerForm.password}
+                onChange={e => handleInputChange(e, setRegisterForm)}
+                className="w-full border p-2 rounded"
+                required
+              />
+              <button
+                type="button"
+                className="absolute right-2 top-2"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                name="confirmPassword"
+                placeholder="Confirm Password"
+                value={registerForm.confirmPassword}
+                onChange={e => handleInputChange(e, setRegisterForm)}
+                className="w-full border p-2 rounded"
+                required
+              />
+              <button
+                type="button"
+                className="absolute right-2 top-2"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              >
+                {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+
+            <select
+              name="role"
+              value={registerForm.role}
+              onChange={e => handleInputChange(e, setRegisterForm)}
+              className="w-full border p-2 rounded"
+              required
+            >
+              <option value="">Select Role</option>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="ngoPartner">NGO Partner</option>
+              <option value="admin">Admin</option>
+            </select>
+
+            <button
+              type="submit"
+              className="w-full bg-green-600 text-white py-2 rounded"
+              disabled={loading}
+            >
+              {loading ? "Loading..." : "Register"}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleLogin} className="space-y-4">
+            <input
+              type="text"
+              name="userId"
+              placeholder="User ID"
+              value={loginForm.userId}
+              onChange={e => handleInputChange(e, setLoginForm)}
+              className="w-full border p-2 rounded"
+              required
+            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Password"
+                value={loginForm.password}
+                onChange={e => handleInputChange(e, setLoginForm)}
+                className="w-full border p-2 rounded"
+                required
+              />
+              <button
+                type="button"
+                className="absolute right-2 top-2"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-green-600 text-white py-2 rounded"
+              disabled={loading}
+            >
+              {loading ? "Loading..." : "Login"}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// --- Main App ---
+export default function App() {
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [loginForm, setLoginForm] = useState({ userId: "", password: "" });
+  const [registerForm, setRegisterForm] = useState({
+    userId: "",
+    password: "",
+    confirmPassword: "",
+    role: "",
+  });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [mockUsers, setMockUsers] = useState(mockUsersData);
+  const [currentUser, setCurrentUser] = useState(null);
+
+  const handleLogin = e => {
+    e.preventDefault();
+    setLoading(true);
+    setTimeout(() => {
+      const user = mockUsers.find(
+        u =>
+          u.userId === loginForm.userId && u.password === loginForm.password
+      );
+      if (user) {
+        setCurrentUser(user);
+        setError("");
+      } else {
+        setError("Invalid credentials");
+      }
+      setLoading(false);
+    }, 500);
+  };
+
+  const handleRegister = e => {
+    e.preventDefault();
+    if (registerForm.password !== registerForm.confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+    setLoading(true);
+    setTimeout(() => {
+      const newUser = {
+        ...registerForm,
+        name: registerForm.userId,
+      };
+      setMockUsers(prev => [...prev, newUser]);
+      setCurrentUser(newUser);
+      setError("");
+      setLoading(false);
+    }, 500);
+  };
+
+  if (currentUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div>
+          <h1 className="text-2xl font-bold">Welcome, {currentUser.name}!</h1>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <AuthForm
+      isRegistering={isRegistering}
+      setIsRegistering={setIsRegistering}
+      loginForm={loginForm}
+      setLoginForm={setLoginForm}
+      registerForm={registerForm}
+      setRegisterForm={setRegisterForm}
+      handleLogin={handleLogin}
+      handleRegister={handleRegister}
+      error={error}
+      loading={loading}
+    />
+  );
+}
